@@ -7,7 +7,7 @@ source ~/.env
 # NAI 2.9.0 dependency versions (from the NAI 2.9 air-gap guide)
 EG_VERSION="v1.10.0"          # Envoy Gateway (2.8 used v1.8.1)
 KSERVE_VERSION="v0.19.0"      # KServe (unchanged from 2.8)
-LWS_VERSION="0.10.0"          # LeaderWorkerSet (2.8 used 0.8.0)
+LWS_VERSION="v0.10.0"         # LeaderWorkerSet (2.8 used v0.8.0); bundle file is lws-0.10.0.tgz, but helm pull saves lws-v0.10.0.tgz
 KAI_VERSION="v0.17.0"         # NVIDIA KAI Scheduler (new in 2.9, needed for GPU workloads)
 OTEL_VERSION="0.114.1"        # OpenTelemetry Operator (unchanged from 2.8)
 NAI_VERSION="2.9.0"
