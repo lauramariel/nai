@@ -13,3 +13,6 @@ temp
 .local
 # Generated per run from the downloaded Helm chart bundle (see dark-site-deploy README)
 charts.txt
+
+# Browser captures can contain API keys and session headers
+*.har
