@@ -8,7 +8,10 @@ global:
 gateway:
   envoyDeployment:
     container:
-      image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-envoy:distroless-v1.38.0
+      image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-envoy:distroless-dev-aebeb18665d2072c2e0de155b008a23460cd7dab
+  globalRateLimit:
+    enabled: true
+    requestsPerSecond: 10000
 
 naiIepOperator:
   iepOperatorImage:
@@ -41,18 +44,19 @@ naiInferenceUi:
 naiJobs:
   naiJobsImage:
     image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-jobs
+  naiRestrictedJobsImage:
+    image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-restricted-jobs
 
 naiApi:
   naiApiImage:
     image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-api
-  supportedTGIImage: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-tgi
   supportedKserveRuntimeImage: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-kserve-huggingfaceserver
   eppImage: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-epp-inference-scheduler
   supportedVLLMImage: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-vllm
   supportedKserveCustomModelServerRuntimeImage: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-kserve-custom-model-server
 
 naiDatabase:
-  clientImage: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-postgresql:17.10-standard-trixie
+  clientImage: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-postgresql:17.12-standard-trixie
 
 naiIam:
   iamProxy:
@@ -80,6 +84,10 @@ naiAgent:
 naiLabs:
   labsImage:
     image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-rag-app
+
+naiLabsSemanticRouter:
+  semanticRouterImage:
+    image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-labs-semantic-router
 
 nai-clickhouse-keeper:
   clickhouseKeeper:
@@ -110,6 +118,11 @@ nai-clickhouse-schemas:
   image:
     registry: ${IMAGE_REGISTRY_URL}
     repository: ${PROJECT}/nai-clickhouse-schemas
+
+aiGatewayRatelimit:
+  image:
+    repository: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-ratelimit
+    pullPolicy: IfNotPresent
 
 naiMonitoring:
   opentelemetry:

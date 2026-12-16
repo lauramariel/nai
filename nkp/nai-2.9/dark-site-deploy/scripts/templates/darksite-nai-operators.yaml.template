@@ -11,6 +11,8 @@ naiValkey:
 naiJobs:
   naiJobsImage:
     image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-jobs
+  naiRestrictedJobsImage:
+    image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-restricted-jobs
 
 nai-clickhouse-operator:
   operator:
@@ -31,4 +33,4 @@ ai-gateway-helm:
       repository: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-ai-gateway-controller
 
 naiDatabase:
-  image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-postgresql:17.10-standard-trixie
+  image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-postgresql:17.12-standard-trixie

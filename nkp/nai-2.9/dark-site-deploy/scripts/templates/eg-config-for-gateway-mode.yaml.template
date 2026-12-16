@@ -10,6 +10,10 @@ config:
     provider:
       kubernetes:
         rateLimitDeployment:
+          container:
+            image: "${REGISTRY}/${PROJECT}/nai-ratelimit:20f81739"
+          pod:
+            priorityClassName: "${DEP_PRIORITY_CLASS}"
           patch:
             type: "StrategicMerge"
             value:
@@ -54,6 +58,9 @@ config:
           hostname: "ai-gateway-controller.nai-system.svc.cluster.local"
           port: 1063
     rateLimit:
+      # NAI 2.9: reject inference requests if the rate-limit service is down or slow
+      failClosed: true
+      timeout: 200ms
       backend:
         type: "Redis"
         redis:
