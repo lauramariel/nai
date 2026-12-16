@@ -1,0 +1,36 @@
+global:
+  imagePullSecrets:
+    - name: ${IMAGE_PULL_SECRET}
+  storage:
+    storageClassName: ${NAI_DEFAULT_RWO_STORAGECLASS}
+
+naiValkey:
+  image:
+    name: ${REGISTRY}/${PROJECT}/nai-valkey
+
+naiJobs:
+  naiJobsImage:
+    image: ${REGISTRY}/${PROJECT}/nai-jobs
+  naiRestrictedJobsImage:
+    image: ${REGISTRY}/${PROJECT}/nai-restricted-jobs
+
+nai-clickhouse-operator:
+  operator:
+    image:
+      registry: ${REGISTRY}
+      repository: ${PROJECT}/nai-clickhouse-operator
+  metrics:
+    image:
+      registry: ${REGISTRY}
+      repository: ${PROJECT}/nai-clickhouse-metrics-exporter
+
+ai-gateway-helm:
+  extProc:
+    image:
+      repository: ${REGISTRY}/${PROJECT}/nai-ai-gateway-extproc
+  controller:
+    image:
+      repository: ${REGISTRY}/${PROJECT}/nai-ai-gateway-controller
+
+naiDatabase:
+  image: ${REGISTRY}/${PROJECT}/nai-postgresql:17.12-standard-trixie
