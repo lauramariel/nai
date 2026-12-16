@@ -51,10 +51,10 @@ Ideally done from a VM with at least 200GB of free space.
 4. Authenticate to your registry
 
     ```
-    helm registry login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD ${IMAGE_REGISTRY_URL%%/*}
+    helm registry login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD ${REGISTRY%%/*}
     ```
 
-    Note: `${IMAGE_REGISTRY_URL%%/*}` ensures that only the domain is passed.
+    Note: `${REGISTRY%%/*}` ensures that only the domain is passed.
     e.g. registry.example.com/bootcamps becomes registry.example.com
 
 5. Untar the helm chart directory
@@ -94,18 +94,18 @@ Ideally done from a VM with at least 200GB of free space.
 8. Authenticate to registry using docker for images
 
     ```
-    echo "$REGISTRY_PASSWORD" | docker login ${IMAGE_REGISTRY_URL%%/*} -u $REGISTRY_USERNAME  --password-stdin
+    echo "$REGISTRY_PASSWORD" | docker login ${REGISTRY%%/*} -u $REGISTRY_USERNAME  --password-stdin
     ```
 
 9. Push images to registry with `00-push-images.sh`. It takes 30-60 minutes.
 
     ```
-    bash 00-push-images.sh ${IMAGE_REGISTRY_URL} nutanix nai-v2.9.0.tar
+    bash 00-push-images.sh ${REGISTRY} nutanix nai-v2.9.0.tar
     ```
 
 10. Verifying if images are in registry
     ```
-    bash 00-push-images.sh --verify ${IMAGE_REGISTRY_URL} nutanix nai-v2.9.0.tar
+    bash 00-push-images.sh --verify ${REGISTRY} nutanix nai-v2.9.0.tar
     ```
 
 ### KAI Scheduler (pulled from ghcr.io)

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Authenticate to your registry first:
-#   helm registry login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD ${IMAGE_REGISTRY_URL%%/*}
+#   helm registry login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD ${REGISTRY%%/*}
 
 source ~/.env
 
@@ -23,5 +23,5 @@ fi
 # Push each chart listed in charts.txt to the registry
 for CHART in $(grep -v -e '^#' -e '^$' charts.txt); do
   echo "Pushing $CHART_DIR/$CHART..."
-  helm push "$CHART_DIR/$CHART" "oci://$IMAGE_REGISTRY_URL"
+  helm push "$CHART_DIR/$CHART" "oci://$REGISTRY"
 done

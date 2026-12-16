@@ -6,31 +6,31 @@ global:
 
 naiValkey:
   image:
-    name: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-valkey
+    name: ${REGISTRY}/${PROJECT}/nai-valkey
 
 naiJobs:
   naiJobsImage:
-    image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-jobs
+    image: ${REGISTRY}/${PROJECT}/nai-jobs
   naiRestrictedJobsImage:
-    image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-restricted-jobs
+    image: ${REGISTRY}/${PROJECT}/nai-restricted-jobs
 
 nai-clickhouse-operator:
   operator:
     image:
-      registry: ${IMAGE_REGISTRY_URL}
+      registry: ${REGISTRY}
       repository: ${PROJECT}/nai-clickhouse-operator
   metrics:
     image:
-      registry: ${IMAGE_REGISTRY_URL}
+      registry: ${REGISTRY}
       repository: ${PROJECT}/nai-clickhouse-metrics-exporter
 
 ai-gateway-helm:
   extProc:
     image:
-      repository: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-ai-gateway-extproc
+      repository: ${REGISTRY}/${PROJECT}/nai-ai-gateway-extproc
   controller:
     image:
-      repository: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-ai-gateway-controller
+      repository: ${REGISTRY}/${PROJECT}/nai-ai-gateway-controller
 
 naiDatabase:
-  image: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-postgresql:17.12-standard-trixie
+  image: ${REGISTRY}/${PROJECT}/nai-postgresql:17.12-standard-trixie

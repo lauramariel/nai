@@ -43,7 +43,7 @@ NAMESPACES=(envoy-gateway-system kserve opentelemetry lws-system nai-system)
 for NS in "${NAMESPACES[@]}"; do
   kubectl create ns "$NS" --dry-run=client -o yaml | kubectl apply -f -
   kubectl create secret docker-registry "${IMAGE_PULL_SECRET}" \
-    --docker-server="$IMAGE_REGISTRY_URL" \
+    --docker-server="$REGISTRY" \
     --docker-username="$REGISTRY_USERNAME" \
     --docker-password="$REGISTRY_PASSWORD" \
     --docker-email="$REGISTRY_EMAIL" \
@@ -52,18 +52,18 @@ for NS in "${NAMESPACES[@]}"; do
 done
 
 # Download helm charts from registry
-helm pull oci://$IMAGE_REGISTRY_URL/gateway-crds-helm --version ${EG_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/gateway-helm --version ${EG_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/kserve-crd --version ${KSERVE_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/kserve-llmisvc-crd --version ${KSERVE_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/kserve-llmisvc-resources --version ${KSERVE_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/kserve-resources --version ${KSERVE_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/lws --version ${LWS_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/nai-core --version ${NAI_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/nai-operators --version ${NAI_VERSION}
-helm pull oci://$IMAGE_REGISTRY_URL/opentelemetry-operator --version ${OTEL_VERSION}
+helm pull oci://$REGISTRY/gateway-crds-helm --version ${EG_VERSION}
+helm pull oci://$REGISTRY/gateway-helm --version ${EG_VERSION}
+helm pull oci://$REGISTRY/kserve-crd --version ${KSERVE_VERSION}
+helm pull oci://$REGISTRY/kserve-llmisvc-crd --version ${KSERVE_VERSION}
+helm pull oci://$REGISTRY/kserve-llmisvc-resources --version ${KSERVE_VERSION}
+helm pull oci://$REGISTRY/kserve-resources --version ${KSERVE_VERSION}
+helm pull oci://$REGISTRY/lws --version ${LWS_VERSION}
+helm pull oci://$REGISTRY/nai-core --version ${NAI_VERSION}
+helm pull oci://$REGISTRY/nai-operators --version ${NAI_VERSION}
+helm pull oci://$REGISTRY/opentelemetry-operator --version ${OTEL_VERSION}
 
-export REGISTRY="${IMAGE_REGISTRY_URL}" # to match template
+echo "Generating eg-config-for-gateway-mode.yaml from template"
 envsubst < templates/eg-config-for-gateway-mode.yaml.template > eg-config-for-gateway-mode.yaml
 
 # Print existing versions
@@ -74,7 +74,7 @@ helm list -A | grep -E "NAMESPACE|envoy-gateway-system|kserve|opentelemetry|lws|
 helm upgrade --install lws ./lws-${LWS_VERSION}.tgz \
   -n lws-system --create-namespace --wait \
   --set "imagePullSecrets[0].name=${IMAGE_PULL_SECRET}" \
-  --set image.manager.repository=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-lws \
+  --set image.manager.repository=${REGISTRY}/${PROJECT}/nai-lws \
   --set priorityClassName="$DEP_PRIORITY_CLASS"
 
 # Install Envoy Gateway CRDs
@@ -86,8 +86,8 @@ helm template eg ./gateway-crds-helm-${EG_VERSION}.tgz \
 # Install Envoy Gateway with AI Gateway Mode (rate limit fail-closed, see template)
 helm upgrade --install eg ./gateway-helm-${EG_VERSION}.tgz \
   -n envoy-gateway-system --create-namespace --wait \
-  --set global.images.envoyGateway.image=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-gateway:${EG_IMAGE_TAG} \
-  --set global.images.ratelimit.image=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-ratelimit:${RATELIMIT_IMAGE_TAG} \
+  --set global.images.envoyGateway.image=${REGISTRY}/${PROJECT}/nai-gateway:${EG_IMAGE_TAG} \
+  --set global.images.ratelimit.image=${REGISTRY}/${PROJECT}/nai-ratelimit:${RATELIMIT_IMAGE_TAG} \
   --set "global.imagePullSecrets[0].name=${IMAGE_PULL_SECRET}" \
   -f ./eg-config-for-gateway-mode.yaml \
   --set deployment.priorityClassName="$DEP_PRIORITY_CLASS" \
@@ -101,8 +101,8 @@ helm upgrade --install kserve ./kserve-resources-${KSERVE_VERSION}.tgz \
   -n kserve --wait \
   --set kserve.controller.deploymentMode=RawDeployment \
   --set kserve.controller.gateway.disableIngressCreation=true \
-  --set kserve.controller.image=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-kserve-controller \
-  --set kserve.controller.rbacProxyImage=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-kube-rbac-proxy:v0.18.0 \
+  --set kserve.controller.image=${REGISTRY}/${PROJECT}/nai-kserve-controller \
+  --set kserve.controller.rbacProxyImage=${REGISTRY}/${PROJECT}/nai-kube-rbac-proxy:v0.18.0 \
   --set "kserve.controller.imagePullSecrets[0].name=${IMAGE_PULL_SECRET}"
 kubectl patch deployment kserve-controller-manager -n kserve --type='strategic' \
   --patch "{\"spec\": {\"template\": {\"spec\": {\"priorityClassName\": \"$DEP_PRIORITY_CLASS\"}}}}"
@@ -113,7 +113,7 @@ helm upgrade --install kserve-llmisvc-crd ./kserve-llmisvc-crd-${KSERVE_VERSION}
 # Install KServe llmisvc
 helm upgrade --install kserve-llmisvc-resources ./kserve-llmisvc-resources-${KSERVE_VERSION}.tgz \
   -n kserve --create-namespace --wait --set kserve.createSharedResources=false --set kserve.llmisvc.createGIECRDs=false \
-  --set kserve.llmisvc.controller.image=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-llmisvc-controller \
+  --set kserve.llmisvc.controller.image=${REGISTRY}/${PROJECT}/nai-llmisvc-controller \
   --set "kserve.llmisvc.controller.imagePullSecrets[0]=${IMAGE_PULL_SECRET}"
 kubectl patch deployment llmisvc-controller-manager -n kserve --type='strategic' \
   --patch "{\"spec\": {\"template\": {\"spec\": {\"priorityClassName\": \"$DEP_PRIORITY_CLASS\"}}}}"
@@ -121,8 +121,8 @@ kubectl patch deployment llmisvc-controller-manager -n kserve --type='strategic'
 # Install OpenTelemetry Operator
 helm upgrade --install opentelemetry-operator ./opentelemetry-operator-${OTEL_VERSION}.tgz \
   -n opentelemetry --create-namespace --wait \
-  --set manager.image.repository=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-opentelemetry-operator \
-  --set manager.collectorImage.repository=${IMAGE_REGISTRY_URL}/${PROJECT}/nai-opentelemetry-collector-contrib \
+  --set manager.image.repository=${REGISTRY}/${PROJECT}/nai-opentelemetry-operator \
+  --set manager.collectorImage.repository=${REGISTRY}/${PROJECT}/nai-opentelemetry-collector-contrib \
   --set "imagePullSecrets[0].name=${IMAGE_PULL_SECRET}" \
   --set priorityClassName="$DEP_PRIORITY_CLASS"
 

@@ -36,7 +36,9 @@ else
 fi
 
 # Set up overrides
+echo "Generating darksite-nai-operators.yaml from template"
 envsubst < templates/darksite-nai-operators.yaml.template > darksite-nai-operators.yaml
+echo "Generating darksite-nai-core.yaml from template"
 envsubst < templates/darksite-nai-core.yaml.template > darksite-nai-core.yaml
 
 # Profile files ship inside each chart under profiles/
@@ -53,6 +55,7 @@ if [[ -n "$NAI_PROFILE" ]]; then
 fi
 
 # Install nai-operators
+echo "Installing nai-operators ${NAI_VERSION} in nai-system (profile: ${NAI_PROFILE:-default}, timeout 15m)"
 helm upgrade --install nai-operators ./nai-operators-${NAI_VERSION}.tgz \
   -n nai-system --create-namespace --wait --timeout 15m \
   ${OPERATORS_PROFILE_ARGS[@]+"${OPERATORS_PROFILE_ARGS[@]}"} \
@@ -69,6 +72,7 @@ echo -n "Waiting for envoy to be created in namespace envoy-gateway-system"
 until kubectl wait --for condition=ready pods -l control-plane=envoy-gateway  -n envoy-gateway-system >/dev/null 2>&1; do echo -n "."; sleep 2; done; echo " Done"
 
 # Install nai-core
+echo "Installing nai-core ${NAI_VERSION} in nai-system (profile: ${NAI_PROFILE:-default}, timeout 15m; takes 10-15 minutes)"
 helm upgrade --install nai-core ./nai-core-${NAI_VERSION}.tgz -n nai-system --create-namespace --wait --timeout 15m \
   ${CORE_PROFILE_ARGS[@]+"${CORE_PROFILE_ARGS[@]}"} \
   ${KAI_ARGS[@]+"${KAI_ARGS[@]}"} \

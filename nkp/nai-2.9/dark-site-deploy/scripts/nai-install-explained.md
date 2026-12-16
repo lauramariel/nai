@@ -47,7 +47,7 @@ Every script begins with `source ~/.env`. Seed it from `sample.env`:
 
 | Variable | Example | Used for |
 |---|---|---|
-| `IMAGE_REGISTRY_URL` | `registry.example.com/bootcamps` | Private registry **including** project path. Charts are pulled as OCI artifacts from here; NAI images live at `$IMAGE_REGISTRY_URL/$PROJECT/nai-*`. |
+| `REGISTRY` | `registry.example.com/bootcamps` | Private registry **including** project path. Charts are pulled as OCI artifacts from here; NAI images live at `$REGISTRY/$PROJECT/nai-*`. |
 | `PROJECT` | `nutanix` | Image sub-path segment. |
 | `NAI_DEFAULT_RWO_STORAGECLASS` | `nutanix-volume` | RWO storage: nai-db, clickhouse, valkey, labs. |
 | `NAI_API_RWX_STORAGECLASS` | `nutanix-files` | RWX storage: nai-api model store, OTel collector PVCs. |
@@ -79,7 +79,7 @@ in each. Idempotent (`kubectl ... --dry-run=client -o yaml | kubectl apply -f -`
 
 ### 3.2 Pull charts
 
-`helm pull oci://$IMAGE_REGISTRY_URL/<chart> --version <v>` for all 10 charts into
+`helm pull oci://$REGISTRY/<chart> --version <v>` for all 10 charts into
 the working directory as `.tgz`.
 
 ### 3.3 Render the Envoy Gateway config
@@ -135,7 +135,7 @@ Gateway mode**:
    - `templates/darksite-nai-core.yaml.template` → `darksite-nai-core.yaml`
 
    These are pure **image / registry / storage overlays** — every NAI image
-   pointed at `$IMAGE_REGISTRY_URL/$PROJECT/nai-*`, plus
+   pointed at `$REGISTRY/$PROJECT/nai-*`, plus
    `global.imagePullSecrets`, storage classes, and the monitoring namespace
    selectors.
 3. **`nai-operators`** → `nai-system` (`--wait --timeout 15m -f darksite-nai-operators.yaml`).
@@ -210,10 +210,10 @@ All three are the upstream **Envoy AI Gateway** project
 ai-gateway-helm:
   extProc:
     image:
-      repository: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-ai-gateway-extproc
+      repository: ${REGISTRY}/${PROJECT}/nai-ai-gateway-extproc
   controller:
     image:
-      repository: ${IMAGE_REGISTRY_URL}/${PROJECT}/nai-ai-gateway-controller
+      repository: ${REGISTRY}/${PROJECT}/nai-ai-gateway-controller
 ```
 
 ### 6.1 `ai-gateway-crds-helm` — CRDs only
