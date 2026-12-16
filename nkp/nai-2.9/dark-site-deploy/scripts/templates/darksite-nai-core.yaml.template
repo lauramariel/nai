@@ -97,7 +97,8 @@ nai-clickhouse-keeper:
 
 oauth2-proxy:
   image:
-    repository: ${REGISTRY}/${PROJECT}/nai-oauth2-proxy
+    registry: ${REGISTRY}
+    repository: ${PROJECT}/nai-oauth2-proxy
 
 nai-clickhouse-server:
   clickhouse:
